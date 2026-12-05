@@ -1,6 +1,6 @@
 /* =====================================================================
    TRIBUTE — CRIMSON HORIZON: THE ADVENTURES OF SAN AND JADE (the sequel; docs/CRIMSON_HORIZON_PLAN.md)
-   Opens when Tribute is complete (chapter 990). Shared chapters 0-100 (the same pages as the Crimson Tide repo, assets/horizon/cNNN.webp), read in order; the first real fight is chapter 2.
+   Opens when Tribute is complete (chapter 990). Shared chapters 0-144 (the same pages as the Crimson Tide repo, assets/horizon/cNNN.webp), read in order; the first real fight is chapter 2.
    THE CREW: 13 members, all of whom take part in battle. The Canon Five (Jade, Devon, Sky, Levi, Sally) keep their own Tribute levels and stats. The Crimson Tide side (San, Joel, Aisyah, Mezstorm, Sairen)
    start at levels set from the Canon Five's average (San and Joel level with them; the others a little behind), each with their own level from then on. Vaeren and Joelle start at LEVEL 1 and are
    UNKILLABLE AND UNTARGETABLE until they reach full strength (level HZ_FULL); their power grows with their level. Soel is a blessing cat: he never fights, he heals, restores MP and blesses the crew,
@@ -9,6 +9,7 @@
    Enemies scale from the crew itself and are meant to be much harder than Tribute's. All numbers are first-pass defaults.
    State: G.horizon = {read:{n:true}, lv:{id:level}, xp:{id:xp}, won:{key:true}}. The battle (HB) is not saved.
    ===================================================================== */
+const HZ_LAST_BUILT = 144;   // the last Crimson Horizon chapter built into the game (the Crimson Tide repo's pages run further)
 const HZ_FULL = 100;        // the twins count as full strength at this level (a default: tune it)
 const HZ_TWIN_XP = 40000;   // XP each twin earns per won fight (a default: about 13 fights to full strength)
 const HZ_CREW = ['jade','devon','sky','levi','sally','san','joel','aisyah','mezstorm','sairen','vaeren','joelle','soel'];
@@ -55,6 +56,8 @@ const HZ_BOSSES = {
   lantern_raiders:{n:'The False-Lantern Raiders', icon:'🏴‍☠️', mult:.3, rw:.2, ambush:true, short:'the raiders', surge:'a boarding rush', intro:'slips out of the fog', moves:[{n:'Cutlass Rush',pow:1.4,t:'one'},{n:'Smoke Pot',pow:.7,t:'all'},{n:'Grapple Strike',pow:1.8,t:'one'}], note:'Wreckers who lure ships onto the shoals with false lights.'},
   channel_keeper:{n:'The Channel Keeper', icon:'🎛️', mult:1.3, short:'the Keeper', surge:'a floodgate surge', intro:'bars the control room', moves:[{n:'Keeper\'s Gavel',pow:1.6,t:'one'},{n:'Guard Rush',pow:1.9,t:'one'},{n:'Flooded Stairs',pow:.7,t:'all'}], note:'The man who runs the public gate and the hidden passage, and who will drown the records before he gives them up.'},
   keeper_guards:{n:'The Keeper\'s Guards', icon:'🛡️', mult:.3, rw:.2, ambush:true, short:'the guards', surge:'a shield rush', intro:'closes in from the rocks', moves:[{n:'Boathook Swing',pow:1.4,t:'one'},{n:'Net Throw',pow:.7,t:'all'},{n:'Pike Thrust',pow:1.8,t:'one'}], note:'Hired hands who work the hidden berth for the Channel Keeper.'},
+  drowned_ferryman:{n:'The Drowned Ferryman', icon:'🏮', mult:1.2, short:'the ferryman', surge:'a rising tide', intro:'lashes out on the vanished causeway', win:'The ferryman is held back on the steps, not struck down. He lets go when he hears his passenger is safe.', moves:[{n:'Lantern Lash',pow:1.6,t:'one'},{n:'Rising Water',pow:.7,t:'all'},{n:'Drowned Grip',pow:1.9,t:'one'}], note:'A drowned ferryman who keeps walking his road after dusk and keeps asking after his passenger.'},
+  tide_shades:{n:'The Tide Shades', icon:'🌊', mult:.3, rw:.2, ambush:true, short:'the shades', surge:'a drowning swell', intro:'rises out of the shallows', moves:[{n:'Cold Grasp',pow:1.4,t:'one'},{n:'Sea Mist',pow:.7,t:'all'},{n:'Undertow',pow:1.8,t:'one'}], note:'Cold shapes in the water around the old causeway, drawn by the bell.'},
   skiff_crew:{n:'The Skiff Crew', icon:'🛶', mult:1.2, short:'the skiff crew', surge:'a coordinated volley', intro:'turns on the party from the shoal', moves:[{n:'Cutlass Rush',pow:1.5,t:'one'},{n:'Smoke Pot',pow:.7,t:'all'},{n:'Cargo Throw',pow:1.9,t:'one'}], note:'The men who strip grounded ships and sell the cargo, with a false lantern to bring the next one in.'},
 };
 
@@ -108,7 +111,7 @@ function hzStart(key){
   const potential = fighters.reduce((a, u) => a + Math.max(u.atk, u.mag) * 0.6 * 1.5, 0);   // what the crew can do in one round
   const mhp = Math.round(potential * 38 * B.mult);                                             // about 26 rounds of full effort: the sequel's bosses are much harder
   const avgHp = crew.reduce((a, u) => a + u.mhp, 0) / crew.length, avgDef = crew.reduce((a, u) => a + u.def, 0) / crew.length;
-  HB = {key, boss:{n:B.n, icon:B.icon, hp:mhp, mhp, atk:Math.round(avgHp*.18*B.mult), def:avgDef, ph:0, expo:0, charging:false, slow:0, mult:1, moves:B.moves, short:B.short, surge:B.surge, rw:B.rw, ambush:B.ambush}, crew, round:1, turn:0, log:[], over:null, auto:false, menu:null, lv:A};
+  HB = {key, boss:{n:B.n, icon:B.icon, hp:mhp, mhp, atk:Math.round(avgHp*.18*B.mult), def:avgDef, ph:0, expo:0, charging:false, slow:0, mult:1, moves:B.moves, short:B.short, surge:B.surge, rw:B.rw, ambush:B.ambush, win:B.win}, crew, round:1, turn:0, log:[], over:null, auto:false, menu:null, lv:A};
   hzLog('⚔️ '+B.n+' '+(B.intro || 'rises from the sea')+'. '+B.note);
   hzLog('Soel purrs: the crew is blessed and ready. (The twins are protected and cannot be hit.)');
   hzLog('💞 Guardian\'s Bond: Soel watches over Vaeren and Joelle (they recover 10% HP and MP every round and learn faster).');
@@ -249,7 +252,7 @@ function hzWin(){
   const rwf = HB.boss.rw || 1, xp = Math.round(xpToNext(HB.lv, 'jade') * .6 * rwf);
   if(!HB.boss.ambush) hz().won[HB.key] = true;
   const gold = Math.round(200000 * rwf); G.gold += gold;
-  hzLog('🏆 The '+HB.boss.n+' falls! +'+xp.toLocaleString()+' XP · +'+gold.toLocaleString()+'g');
+  hzLog('🏆 '+(HB.boss.win ? HB.boss.win+' ' : 'The '+HB.boss.n+' falls! ')+'+'+xp.toLocaleString()+' XP · +'+gold.toLocaleString()+'g');
   hzGrantXp(xp, ids).forEach(m => hzLog('✦ '+m));
   save();
 }
@@ -288,14 +291,14 @@ function rObjective(n){
 /* ---------- screens ---------- */
 const hzChapter = n => HZ_CHAPTERS.find(c => c.n === n);
 // Arc I (0-10) is played on Tribute's investigation framework: the next chapter opens when the previous chapter has been read AND its investigation spot is finished (and the leviathan beaten after chapter 2).
-const hzUnlocked = n => n === 0 || (!!hz().read[n-1] && (n-1 > 100 || !!G.flags['inv_hzq'+(n-1)]) && (!HZ_BATTLE_AT[n-1] || !!hz().won[HZ_BATTLE_AT[n-1]]) && (!HZ_OBJ[n-1] || !!(hz().obj[n-1] && hz().obj[n-1].done)));
-const HZ_BATTLE_AT = {2:'leviathan', 16:'storm_fronts', 40:'skiff_crew', 59:'channel_keeper'};   // the chapter whose objective is a real fight
+const hzUnlocked = n => n === 0 || (!!hz().read[n-1] && (n-1 > HZ_LAST_BUILT || !!G.flags['inv_hzq'+(n-1)]) && (!HZ_BATTLE_AT[n-1] || !!hz().won[HZ_BATTLE_AT[n-1]]) && (!HZ_OBJ[n-1] || !!(hz().obj[n-1] && hz().obj[n-1].done)));
+const HZ_BATTLE_AT = {2:'leviathan', 16:'storm_fronts', 40:'skiff_crew', 59:'channel_keeper', 138:'drowned_ferryman'};   // the chapter whose objective is a real fight
 function hzRead(n){
   const c = hzChapter(n); if(!c) return;
   const a = HZ_ARCS.find(x => x.from === n);
   const el = $('arcpop'); if(!el) return;
   const src = `assets/horizon/c${String(n).padStart(3,'0')}.webp`, page = `<img src="${src}" alt="Chapter ${n}: ${c.t}" onclick="zoomOpen(this.src)" style="cursor:zoom-in"><button onclick="zoomOpen('${src}')">🔍 Zoom the page</button>`;
-  el.innerHTML = `<div class="arcbox">${a ? `${[1,2,3,4,5,6,7,8,9,10].includes(a.n) ? `<img src="assets/horizon/arc${String(a.n).padStart(2,'0')}.webp" alt="${a.t}" style="max-height:calc(50vh - 40px)">` : ''}<div class="sm" style="color:var(--gold-light)">Crimson Horizon · Arc ${a.n}: ${a.t}</div>` : ''}${page}<button class="pri" onclick="hzReadDone(${n})">Continue</button></div>`;
+  el.innerHTML = `<div class="arcbox">${a ? `${a.n <= 14 ? `<img src="assets/horizon/arc${String(a.n).padStart(2,'0')}.webp" alt="${a.t}" style="max-height:calc(50vh - 40px)">` : ''}<div class="sm" style="color:var(--gold-light)">Crimson Horizon · Arc ${a.n}: ${a.t}</div>` : ''}${page}<button class="pri" onclick="hzReadDone(${n})">Continue</button></div>`;
   el.classList.add('on'); el.scrollTop = 0;
 }
 function hzReadDone(n){ hz().read[n] = true; G.flags['hz_read_'+n] = true; const el = $('arcpop'); if(el){ el.classList.remove('on'); el.innerHTML = ''; } save(); render(); }
@@ -327,7 +330,7 @@ function rHorizon(){
   const next = HZ_CHAPTERS.find(c => !h.read[c.n]);
   const arcs = HZ_ARCS.map(a => `<h4>Arc ${a.n}: ${a.t}</h4>` + HZ_CHAPTERS.filter(c => c.arc === a.n).map(c => {
     const ok = hzUnlocked(c.n), done = !!h.read[c.n], fight = HZ_BATTLE_AT[c.n], needFight = fight && done && !h.won[fight];
-    return `<div class="card ${ok?'':'lock'}"><span class="big">${done?'✅':ok?'📖':'🔒'}</span><div class="fl"><b>${c.n===0?'Prologue':c.n+'.'} ${c.t}</b><div class="sm">${c.s}</div>${c.n<=100 ? `<div class="sm">${G.flags['inv_hzq'+c.n] ? '✔ investigated' : '🔎 investigate at '+hzqWhere(c.n)}</div>` : ''}</div>${ok?`<button class="${done?'':'pri'}" onclick="hzRead(${c.n})">${done?'Read again':'Read'}</button>`:''}${fight && done ? `<button class="pri" onclick="hzBattle('${fight}')">${h.won[fight]?'Fight again':'⚔️ Fight'}</button>` : ''}${HZ_OBJ[c.n] && done ? `<button class="pri" onclick="hzObjOpen(${c.n})">${h.obj[c.n]&&h.obj[c.n].done?'🎯 Done':'🎯 Objective'}</button>` : ''}</div>`; }).join('')).join('');
+    return `<div class="card ${ok?'':'lock'}"><span class="big">${done?'✅':ok?'📖':'🔒'}</span><div class="fl"><b>${c.n===0?'Prologue':c.n+'.'} ${c.t}</b><div class="sm">${c.s}</div>${c.n<=HZ_LAST_BUILT ? `<div class="sm">${G.flags['inv_hzq'+c.n] ? '✔ investigated' : '🔎 investigate at '+hzqWhere(c.n)}</div>` : ''}</div>${ok?`<button class="${done?'':'pri'}" onclick="hzRead(${c.n})">${done?'Read again':'Read'}</button>`:''}${fight && done ? `<button class="pri" onclick="hzBattle('${fight}')">${h.won[fight]?'Fight again':'⚔️ Fight'}</button>` : ''}${HZ_OBJ[c.n] && done ? `<button class="pri" onclick="hzObjOpen(${c.n})">${h.obj[c.n]&&h.obj[c.n].done?'🎯 Done':'🎯 Objective'}</button>` : ''}</div>`; }).join('')).join('');
   return `<h2>🌅 Crimson Horizon</h2><div class="sm">The Adventures of San and Jade · one crew, two worlds.</div><img src="assets/horizon/roster.webp" alt="The unified crew" style="width:100%;border-radius:10px;margin:8px 0"><div class="panel"><b>The crew (13)</b><div class="sm">All of them fight. Every member has their own level. The twins are protected until Lv ${HZ_FULL}; Soel blesses and cannot be killed.</div></div>${HZ_CREW.map(hzCrewCard).join('')}<h3>Chapters</h3>${next ? `<div class="sm">Next: ${next.n===0?'Prologue':'Chapter '+next.n}</div>` : '<div class="sm">All available chapters read.</div>'}${arcs}`;
 }
 
